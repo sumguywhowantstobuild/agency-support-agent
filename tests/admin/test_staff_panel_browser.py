@@ -357,7 +357,7 @@ def test_saving_your_own_name_keeps_the_person_menu_working(new_page, team):
     expect(toast_text(page)).to_be_hidden()
 
     person = page.locator(".ds-side-nav__person")
-    expect(person).to_have_accessible_name("Bea Reyes, Support team, account menu")
+    expect(person).to_have_accessible_name("Bea Reyes Support team account menu")
     person.click()
     expect(menu).to_be_visible()
     expect(menu.locator(".ds-side-nav__menu-name")).to_have_text("Bea Reyes")
@@ -368,7 +368,8 @@ def test_saving_your_own_name_keeps_the_person_menu_working(new_page, team):
     page.set_viewport_size({"width": 375, "height": 800})  # the phone shows the new initial, as the avatar alone
     expect(person).to_be_visible()
     expect(person.locator(".ds-side-nav__avatar")).to_have_text("B")
-    expect(person.locator(".ds-side-nav__label")).to_be_hidden()
+    expect(person.locator(".ds-side-nav__label")).to_have_css("clip-path", "inset(50%)")  # out of sight, still its name
+    expect(person).to_have_accessible_name("Bea Reyes Support team account menu")
     person.click()
     expect(menu).to_be_visible()
     expect(menu.get_by_role("link", name="Sign out")).to_be_visible()

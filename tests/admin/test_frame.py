@@ -162,15 +162,15 @@ def test_no_sign_out_on_the_test_copy(client):
         assert re.findall(r'<h2 class="ds-side-nav__menu-name">([^<]*)</h2>', who) == ["Ana Reyes"], address  # the name shows
 
 
-def test_the_person_button_names_the_person_first(client):
+def test_the_person_button_is_named_by_its_own_words(client):
+    """No aria-label: a second copy of the words could stop matching the ones people see (WCAG 2.5.3). The name itself, in
+    each browser: test_frame_browser's test_the_person_button_keeps_its_name_at_every_width."""
     who = who_region(client.get("/staff").text)
 
     [button] = re.findall(r"<button[^>]*>", who)
-    label = re.search(r'aria-label="([^"]*)"', button).group(1)
     assert 'popovertarget="person-menu"' in button and 'type="button"' in button
-    assert label == "Ana Reyes, Support team, account menu"
-    visible = re.search(r'<span class="ds-side-nav__name">([^<]*)</span>', who).group(1)
-    assert visible == "Ana Reyes" and label.startswith(visible)  # the spoken name starts with the words people see
+    assert "aria-label" not in button and "title=" not in button
+    assert re.findall(r'<span class="ds-side-nav__name">([^<]*)</span>', who) == ["Ana Reyes"]
     [menu] = re.findall(r'<div[^>]*id="person-menu"[^>]*>', who)
     assert re.search(r"\spopover[\s>]", menu), "the menu is a native popover"
     assert "role=" not in menu and "role=" not in who  # no role="menu": it would promise arrow keys

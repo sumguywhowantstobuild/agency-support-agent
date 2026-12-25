@@ -426,7 +426,7 @@ def test_no_script_page_is_dark_with_a_working_menu(new_page):
 
 REAL_TEAM = "example-team.cloudflareaccess.com"
 SIGN_OUT = "/cdn-cgi/access/logout"
-ACCOUNT_NAME = "Ana Reyes, Support team, account menu"
+ACCOUNT_NAME = "Ana Reyes Support team account menu"
 FONTS = """document.fonts.load('1em Geist').then(() => document.fonts.ready)
   .then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))"""
 
@@ -534,8 +534,23 @@ PHONE_AVATAR = """() => { const box = (el) => { const b = el.getBoundingClientRe
     scrollsSideways: page.scrollWidth > page.clientWidth, viewport: document.documentElement.clientWidth,
     stripOverflows: strip.scrollWidth > strip.clientWidth, barHeight: Math.round(box(nav).height),
     initial: who.querySelector(".ds-side-nav__avatar").textContent.trim(),
-    words: getComputedStyle(who.querySelector(".ds-side-nav__label")).display,
+    wordsWidth: who.querySelector(".ds-side-nav__label").offsetWidth,
+    wordsClip: getComputedStyle(who.querySelector(".ds-side-nav__label")).clipPath,
   }; }"""
+
+
+@pytest.mark.parametrize("team", [REAL_TEAM])
+@pytest.mark.parametrize("width, menu", [(1280, "open"), (1280, "closed"), (375, "open")])
+def test_the_person_button_keeps_its_name_at_every_width(new_page, team, width, menu):
+    """The words are its name, so where only the avatar shows (the shut menu, a phone) they are out of sight, not gone."""
+    page = new_page(viewport={"width": width, "height": 800})
+    page.add_init_script(f"localStorage.setItem('admin-side-nav', '{menu}')")
+    page.goto("/clients")
+
+    words = person(page).locator(".ds-side-nav__label").bounding_box()
+    assert (words["width"] > 40) == (width == 1280 and menu == "open"), words  # the state this case is about
+    expect(person(page)).to_have_accessible_name(ACCOUNT_NAME)
+    open_person_menu(page)
 
 
 @pytest.mark.parametrize("team", [REAL_TEAM])
@@ -550,7 +565,8 @@ def test_the_phone_top_bar_shows_the_avatar(new_page, showing_scroll_bars, team,
 
     expect(person(page)).to_be_visible()
     expect(person(page)).to_have_accessible_name(ACCOUNT_NAME)
-    assert seen["initial"] == "A" and seen["words"] == "none", "the avatar alone, on a phone"
+    assert seen["initial"] == "A" and seen["wordsWidth"] <= 1, "the avatar alone, on a phone"
+    assert seen["wordsClip"] == "inset(50%)", "the words spill out of their 1px box"
     assert seen["person"]["width"] >= 44 and seen["person"]["height"] >= 44, seen["person"]
     assert seen["person"]["left"] >= max(link["right"] for link in seen["links"]), "not at the end, after the tabs"
     assert seen["person"]["right"] <= seen["viewport"]
