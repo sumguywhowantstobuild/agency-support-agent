@@ -3213,9 +3213,10 @@
            <span class="ds-side-nav__label">Clients</span><span class="ds-side-nav__count">2</span></a> ...
        </nav>
        <div class="ds-side-nav__who">
-         <button class="ds-side-nav__person" type="button" popovertarget="person-menu" aria-label="Sam, ..., account menu">
+         <button class="ds-side-nav__person" type="button" popovertarget="person-menu">
            <span class="ds-side-nav__avatar" aria-hidden="true">S</span>
-           <span class="ds-side-nav__label"><span class="ds-side-nav__name">Sam</span><span class="ds-side-nav__sub">...</span></span></button>
+           <span class="ds-side-nav__label"><span class="ds-side-nav__name">Sam</span><span class="ds-side-nav__sub">...</span></span>
+           <span class="ds-sheet__visually-hidden">account menu</span></button>
          <div class="ds-side-nav__menu" id="person-menu" popover>
            <h2 class="ds-side-nav__menu-name">Sam</h2><a class="ds-side-nav__menu-item" href>Sign out</a></div></div>
      </div>
@@ -3674,8 +3675,13 @@
       padding: 0;
     }
 
+    /* Visually hidden, not removed: the button's name is still its words. */
     .ds-side-nav__person .ds-side-nav__label {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     .ds-side-nav__menu {

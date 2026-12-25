@@ -932,6 +932,30 @@ def test_a_failed_open_loads_the_address_as_a_page(page):
     expect(limit_of(page)).to_be_visible()
 
 
+@pytest.mark.parametrize("waiting", ["an opening panel", "a link inside the panel", "a sorted list"])
+def test_leaving_while_an_answer_is_on_its_way_is_not_undone(page, waiting):
+    """Firefox fails a fetch under way when the page is left. That failure is not the server's: loading the address then
+    would pull the person back to it."""
+    if waiting == "a link inside the panel":
+        open_cedarline(page)
+    else:
+        page.goto("/clients")
+    held = hold_fetches(page, re.compile("/clients"))
+    if waiting == "an opening panel":
+        name_link(page, "Cedarline Roofing").click()
+    elif waiting == "a link inside the panel":
+        page.get_by_role("link", name="Replace token").click()
+    else:
+        page.get_by_label("Sort").select_option("name")
+    wait_held(page, held)
+
+    page.goto("/history")
+    beat(page)
+
+    expect(page).to_have_url("/history")
+    expect(page.get_by_role("heading", name="History", level=1)).to_be_visible()
+
+
 def test_a_removed_client_loads_the_plain_page(page, db):
     page.goto("/clients")
     mark(page)

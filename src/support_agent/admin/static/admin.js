@@ -462,6 +462,11 @@
       }
     }, true);
 
+    // Firefox and WebKit can fail a fetch under way because the page is being left. Loading its address then, as a real
+    // failure does, would pull the person back: each fetch notes this count when it starts, and a changed one means that.
+    var leaves = 0;
+    window.addEventListener("beforeunload", function () { leaves += 1; });
+
     // Clients: a new sort and the Cards / List switch replace #results in place, so picking a sort never changes the
     // page (WCAG 2.2 3.2.2) and focus stays on the control. Only this app's own /clients page is fetched; its answer
     // is parsed apart (DOMParser: its scripts never run) and the named regions, escaped by the server, are moved in.
@@ -472,6 +477,7 @@
       var name = ids.join(" ");
       var mine = refreshes[name] = (refreshes[name] || 0) + 1;
       var sentAt = answers;
+      var leavesBefore = leaves;
       return fetch(url, { headers: { Accept: "text/html" } })
         .then(function (response) {
           if (!response.ok || response.redirected) throw new Error("refresh refused");
@@ -516,7 +522,7 @@
         .catch(function () {
           // A failure while a panel is open leaves the list as it was: loading its address as a page would throw the
           // panel away.
-          if (!quiet && !opened) location.assign(url);
+          if (!quiet && !opened && leavesBefore === leaves) location.assign(url);
           return false;
         });
     }
@@ -949,6 +955,7 @@
       function openPanel(address, opener, focusName, replaying) {
         var round = ++panelRound;
         var sentAt = answers;
+        var leavesBefore = leaves;
         dropOtherUndo(new URL(address, location.href).pathname);
         var state = replaying ? history.state : null;
         var title = opener ? titleOf(opener) : (state && state.title) || PAGE.item;
@@ -974,8 +981,8 @@
           document.title = answer.title;
           focusIn(focusName);
         }, function () {
-          if (round !== panelRound) return;
-          location.assign(address); // any failure loads the address as a page, as refreshRegions does
+          if (round !== panelRound || leavesBefore !== leaves) return;
+          location.assign(address); // any other failure loads the address as a page, as refreshRegions does
         });
       }
 
@@ -1198,6 +1205,7 @@
         var address = url.pathname + url.search;
         var round = ++panelRound; // a newer fill, or a close, drops this answer
         var sentAt = answers;
+        var leavesBefore = leaves;
         var was = panel.querySelector("form[action$='/key']") ? "key" : panel.querySelector("form[action$='/remove']") ? "remove"
           : panel.querySelector("form[action$='/channel']") ? "channel" : null;
         fetchPanel(address).then(function (answer) {
@@ -1210,7 +1218,7 @@
           var back = !form && was && panel.querySelector("a[href$='?confirm=" + was + "']");
           (field || back || panel.querySelector(".ds-sheet__title")).focus();
         }, function () {
-          if (round !== panelRound) return;
+          if (round !== panelRound || leavesBefore !== leaves) return;
           location.assign(address);
         });
       }

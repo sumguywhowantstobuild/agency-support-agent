@@ -4,6 +4,17 @@ Notable changes to the system, newest first; how a change reaches a running syst
 The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Leaving a page while something on it is still loading.** In Firefox and Safari's engine on a computer, going to
+  another address while a side panel or a new sort was on its way could bring the person back to it. It no longer does.
+
+### Changed
+- The account button is named by the words it shows ("Ana Reyes Support team", then a hidden "account menu") instead of
+  a second, hidden copy of them.
+- Twelve Python libraries updated within their current major versions.
+
 ## [1.8.0] - 2026-11-12
 
 ### Added
